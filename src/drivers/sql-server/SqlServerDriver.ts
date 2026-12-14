@@ -224,6 +224,7 @@ export class SqlServerConnection extends BaseConnection {
 
     private async newConnection(config = this.config) {
         const key = config.server + "//" + config.database + "/" + config.user;
+        const maxTimeout = config.requestTimeout ?? 15000;
         return namedPool.getOrCreateAsync(config.server + "://" + config.database,
             async () => {
                 const pool = new sql.ConnectionPool(config);
@@ -233,7 +234,7 @@ export class SqlServerConnection extends BaseConnection {
                     return oldClose.call(pool, c);
                 }) as any;
                 return await pool.connect();
-            }, 15000, (x) => x.close());
+            }, maxTimeout, (x) => x.close());
     }
 
 }
