@@ -82,7 +82,13 @@ export default abstract class Workflow<TIn = any, TOut = any> {
         return Promise.resolve("");
     }
 
-    protected yield(ts: TimeSpan) {
+    /**
+     * This task will be stopped before calling next item.
+     * After 15 seconds pause, this will begin again.
+     * @param ts default yield time is 15 seconds
+     * @returns 
+     */
+    protected yield(ts?: TimeSpan) {
         return Promise.resolve("");
     }
 

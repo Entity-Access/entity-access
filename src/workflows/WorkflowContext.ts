@@ -78,7 +78,13 @@ function bindStep(context: WorkflowContext, store: WorkflowItem, name: string, o
         let lastError: Error;
         let lastResult: any;
 
-        if (name === "delay" || name === "yield" || name === "waitForExternalEvent") {
+        if(name === "yield") {
+            const maxTS = (a[0] as TimeSpan) ?? TimeSpan.fromSeconds(15);
+            const eta = this.currentTime.add(maxTS);
+            step.eta = eta;
+            store.eta = eta;
+            ttl = maxTS;
+        } else if (name === "delay" || name === "waitForExternalEvent") {
 
             // first parameter is the ts
             const maxTS = a[0] as TimeSpan;
@@ -87,22 +93,15 @@ function bindStep(context: WorkflowContext, store: WorkflowItem, name: string, o
             store.eta = eta;
             ttl = maxTS;
 
-            // we need to always stop in yield...
-            if(name !== "yield") {
-
-                // do no
-                // we should do this only
-                // if we are not supposed to yield the task
-                if (eta <= clock.utcNow) {
-                    // time is up...
-                    lastResult = "";
-                    step.state = "done";
-                    step.updated = align(step.eta);
-                    if (name === "waitForExternalEvent") {
-                        lastResult = { name: void 0, result: void 0};
-                    }
-                    (this as any).currentTime = step.updated;
+            if (eta <= clock.utcNow) {
+                // time is up...
+                lastResult = "";
+                step.state = "done";
+                step.updated = align(step.eta);
+                if (name === "waitForExternalEvent") {
+                    lastResult = { name: void 0, result: void 0};
                 }
+                (this as any).currentTime = step.updated;
             }
         } else {
             try {
