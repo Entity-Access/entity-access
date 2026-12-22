@@ -22,6 +22,8 @@ export default abstract class Workflow<TIn = any, TOut = any> {
 
     public static taskGroups = void 0 as string[];
 
+    public static parallelize = false;
+
     /**
      * If specified, all workflows in same sequence
      * will executed sequentially in a single worker node

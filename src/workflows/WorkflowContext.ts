@@ -237,7 +237,7 @@ export default class WorkflowContext {
             eta,
             parentID,
             taskGroup,
-            parallelize = false,
+            parallelize,
             throttle
         }: IWorkflowQueueParameter = {}) {
         const clock = this.storage.clock;
@@ -296,6 +296,7 @@ export default class WorkflowContext {
 
                 eta ??= now;
                 taskGroup ??= (type as any).taskGroup ?? "default";
+                parallelize ??= (type as any).parallelize ?? false;
                 await this.storage.save({
                     id,
                     taskGroup,
@@ -303,7 +304,7 @@ export default class WorkflowContext {
                     name: schema.name,
                     input: JSON.stringify(input),
                     isWorkflow: true,
-                    parallelize: true,
+                    parallelize,
                     queued,
                     updated: now,
                     parentID,
