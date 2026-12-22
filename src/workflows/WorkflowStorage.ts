@@ -101,6 +101,7 @@ export default class WorkflowStorage {
                 updated: r.updated,
                 eta: r.eta,
                 queued: r.queued,
+                parallelize: r.parallelize,
                 state: r.state,
                 output: r.output,
                 error: r.error,
@@ -127,6 +128,7 @@ export default class WorkflowStorage {
                 eta: r.eta,
                 queued: r.queued,
                 state: r.state,
+                parallelize: r.parallelize,
                 output: r.output,
                 error: r.error,
                 lastID: r.lastID,
@@ -268,9 +270,22 @@ export default class WorkflowStorage {
                 lockToken: p.uuid,
             }));
         const all = [] as WorkflowTask[];
+
+        const parallelSet = new Set<string>();
+
         for (const item of items) {
             if (!item.lockToken) {
                 continue;
+            }
+            if(item.parallelize) {
+                if(parallelSet.has(item.name)) {
+                    await db.workflows.withKeys({ id: item.id}).update({
+                        lockedTTL: null,
+                        lockToken: null
+                    })
+                    continue;
+                }
+                parallelSet.add(item.name);
             }
             all.push(new WorkflowTask(item, db));
         }

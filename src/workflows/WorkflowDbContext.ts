@@ -81,11 +81,14 @@ export class WorkflowItem {
     @Column({ dataType: "Int", default: () => 0})
     public priority: number;
 
-    @Column({ nullable: true })
+    @Column({ dataType: "DateTime", nullable: true })
     public lockedTTL: DateTime;
 
-    @Column({ nullable: true })
+    @Column({ dataType: "Char", length: 200, nullable: true })
     public lockToken: string;
+
+    @Column({ dataType: "Boolean", default: () => false })
+    public parallelize: boolean;
 
     @Column({ dataType: "AsciiChar", length: 10})
     public state: "queued" | "failed" | "done";

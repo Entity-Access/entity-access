@@ -78,7 +78,7 @@ function bindStep(context: WorkflowContext, store: WorkflowItem, name: string, o
         let lastError: Error;
         let lastResult: any;
 
-        if (name === "delay" || name === "waitForExternalEvent") {
+        if (name === "delay" || name === "yield" || name === "waitForExternalEvent") {
 
             // first parameter is the ts
             const maxTS = a[0] as TimeSpan;
@@ -87,15 +87,22 @@ function bindStep(context: WorkflowContext, store: WorkflowItem, name: string, o
             store.eta = eta;
             ttl = maxTS;
 
-            if (eta <= clock.utcNow) {
-                // time is up...
-                lastResult = "";
-                step.state = "done";
-                step.updated = align(step.eta);
-                if (name === "waitForExternalEvent") {
-                    lastResult = { name: void 0, result: void 0};
+            // we need to always stop in yield...
+            if(name !== "yield") {
+
+                // do no
+                // we should do this only
+                // if we are not supposed to yield the task
+                if (eta <= clock.utcNow) {
+                    // time is up...
+                    lastResult = "";
+                    step.state = "done";
+                    step.updated = align(step.eta);
+                    if (name === "waitForExternalEvent") {
+                        lastResult = { name: void 0, result: void 0};
+                    }
+                    (this as any).currentTime = step.updated;
                 }
-                (this as any).currentTime = step.updated;
             }
         } else {
             try {
@@ -148,6 +155,7 @@ export interface IWorkflowQueueParameter {
     throwIfExists?: boolean;
     eta?: DateTime;
     parentID?: string;
+    parallelize?: boolean;
     taskGroup?: string;
     throttle?: IWorkflowThrottleGroup;
 }
@@ -230,6 +238,7 @@ export default class WorkflowContext {
             eta,
             parentID,
             taskGroup,
+            parallelize = false,
             throttle
         }: IWorkflowQueueParameter = {}) {
         const clock = this.storage.clock;
@@ -295,6 +304,7 @@ export default class WorkflowContext {
                     name: schema.name,
                     input: JSON.stringify(input),
                     isWorkflow: true,
+                    parallelize: true,
                     queued,
                     updated: now,
                     parentID,

@@ -40,6 +40,8 @@ export default abstract class Workflow<TIn = any, TOut = any> {
 
     public failedPreserveTime: TimeSpan = TimeSpan.fromDays(1);
 
+    public maxRunTime: TimeSpan = null;
+
     protected readonly timer: NodeJS.Timeout;
 
     constructor(
@@ -77,6 +79,10 @@ export default abstract class Workflow<TIn = any, TOut = any> {
     }
 
     protected delay(ts: TimeSpan) {
+        return Promise.resolve("");
+    }
+
+    protected yield(ts: TimeSpan) {
         return Promise.resolve("");
     }
 
