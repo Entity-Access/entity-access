@@ -84,6 +84,16 @@ function bindStep(context: WorkflowContext, store: WorkflowItem, name: string, o
             step.eta = eta;
             store.eta = eta;
             ttl = maxTS;
+
+            // yield will only work next time...
+            if(existing) {
+                // time is up...
+                lastResult = "";
+                step.state = "done";
+                step.updated = align(step.eta);
+                (this as any).currentTime = step.updated;
+            }
+
         } else if (name === "delay" || name === "waitForExternalEvent") {
 
             // first parameter is the ts
